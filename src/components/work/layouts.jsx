@@ -1,4 +1,5 @@
 import SiteThumb from './SiteThumb'
+import Story, { Lede, StoryHeroVisual } from './Story'
 import { LiveLink, Meta, Outcomes, Overview, ResearchProcess, SystemParts, Supports } from './parts'
 
 function Frame({ project, onClose, children }) {
@@ -23,9 +24,9 @@ export function WorkspaceLayout({ project, onClose }) {
       <div className="ws">
         <nav className="ws-rail" aria-label="Case study sections">
           <span className="cs-eyebrow">{project.name}</span>
-          <a href={`#${project.id}-overview`}>Overview</a>
+          {!project.story && <a href={`#${project.id}-overview`}>Overview</a>}
           <a href={`#${project.id}-process`}>Research process</a>
-          <a href={`#${project.id}-outcomes`}>Outcomes</a>
+          {!project.story && <a href={`#${project.id}-outcomes`}>Outcomes</a>}
         </nav>
 
         <div className="ws-main">
@@ -33,6 +34,7 @@ export function WorkspaceLayout({ project, onClose }) {
             <span className="cs-eyebrow">{project.category}</span>
             <h2>{project.name}</h2>
             <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
             <LiveLink project={project} />
             <Meta project={project} />
             <div className="ws-thumb">
@@ -40,6 +42,10 @@ export function WorkspaceLayout({ project, onClose }) {
             </div>
           </header>
 
+{project.story ? (
+          <Story project={project} />
+        ) : (
+          <>
           <Overview project={project} />
 
           <section className="ws-teams" aria-label="Seven request trackers, one workflow">
@@ -71,6 +77,8 @@ export function WorkspaceLayout({ project, onClose }) {
             )}
           />
           <Outcomes project={project} className="ws-outcomes" />
+          </>
+        )}
         </div>
       </div>
     </Frame>
@@ -88,16 +96,23 @@ export function GlassLayout({ project, onClose }) {
           <span className="cs-eyebrow">{project.category}</span>
           <h2>{project.name}</h2>
           <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
           <LiveLink project={project} />
           <Meta project={project} />
           <div className="gl-pane gl-pane--thumb">
             <SiteThumb project={project} />
           </div>
         </header>
-        <div className="gl-pane">
-          <Overview project={project} />
-        </div>
-        <ResearchProcess project={project} />
+        {project.story ? (
+          <Story project={project} />
+        ) : (
+          <>
+            <div className="gl-pane">
+              <Overview project={project} />
+            </div>
+            <ResearchProcess project={project} />
+          </>
+        )}
       </div>
     </Frame>
   )
@@ -113,6 +128,7 @@ export function MapLayout({ project, onClose }) {
             <span className="cs-eyebrow">{project.category}</span>
             <h2>{project.name}</h2>
             <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
             <LiveLink project={project} />
           </div>
           <div className="mp-visual">
@@ -128,6 +144,10 @@ export function MapLayout({ project, onClose }) {
           </div>
         </header>
         <Meta project={project} />
+{project.story ? (
+          <Story project={project} />
+        ) : (
+          <>
         <Overview project={project} />
         <ResearchProcess
           project={project}
@@ -143,6 +163,8 @@ export function MapLayout({ project, onClose }) {
           )}
         />
         <Outcomes project={project} className="mp-outcomes" />
+          </>
+        )}
       </div>
     </Frame>
   )
@@ -163,12 +185,17 @@ export function DeckLayout({ project, onClose }) {
           <span className="cs-eyebrow">{project.category}</span>
           <h2>{project.name}</h2>
           <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
           <LiveLink project={project} />
           <div className="dk-thumb">
             <SiteThumb project={project} />
           </div>
         </header>
         <Meta project={project} />
+{project.story ? (
+          <Story project={project} />
+        ) : (
+          <>
         <Overview project={project} />
         <ResearchProcess
           project={project}
@@ -185,6 +212,8 @@ export function DeckLayout({ project, onClose }) {
           )}
         />
         <Outcomes project={project} className="dk-outcomes" />
+          </>
+        )}
       </div>
     </Frame>
   )
@@ -192,6 +221,7 @@ export function DeckLayout({ project, onClose }) {
 
 /* ── MindWell · soft: rounded, calm, conversational ── */
 export function SoftLayout({ project, onClose }) {
+  const written = Boolean(project.story)
   return (
     <Frame project={project} onClose={onClose}>
       <div className="sf">
@@ -200,27 +230,33 @@ export function SoftLayout({ project, onClose }) {
             <span className="cs-eyebrow">{project.category}</span>
             <h2>{project.name}</h2>
             <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
+            {written && <p className="sf-lede">{project.story.lede}</p>}
             <Meta project={project} />
           </div>
-          <div className="sf-thumb">
-            <SiteThumb project={project} />
-          </div>
+          <div className="sf-thumb">{written ? <StoryHeroVisual /> : <SiteThumb project={project} />}</div>
         </header>
-        <Overview project={project} />
-        <ResearchProcess
-          project={project}
-          renderDecisions={(items) => (
-            <div className="sf-bubbles">
-              {items.map((d, i) => (
-                <div key={d.title} className={`sf-bubble${i % 2 ? ' sf-bubble--r' : ''}`}>
-                  <h5>{d.title}</h5>
-                  <p>{d.rationale}</p>
+        {written ? (
+          <Story project={project} />
+        ) : (
+          <>
+            <Overview project={project} />
+            <ResearchProcess
+              project={project}
+              renderDecisions={(items) => (
+                <div className="sf-bubbles">
+                  {items.map((d, i) => (
+                    <div key={d.title} className={`sf-bubble${i % 2 ? ' sf-bubble--r' : ''}`}>
+                      <h5>{d.title}</h5>
+                      <p>{d.rationale}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        />
-        <Outcomes project={project} className="sf-outcomes" />
+              )}
+            />
+            <Outcomes project={project} className="sf-outcomes" />
+          </>
+        )}
       </div>
     </Frame>
   )
@@ -236,6 +272,7 @@ export function SystemLayout({ project, onClose }) {
             <span className="cs-eyebrow">{project.category}</span>
             <h2>{project.name}</h2>
             <p className="cs-hook">{project.summary}</p>
+            <Lede project={project} />
             <LiveLink project={project} />
             <Meta project={project} />
           </div>
@@ -243,11 +280,17 @@ export function SystemLayout({ project, onClose }) {
             <SiteThumb project={project} />
           </div>
         </header>
-        <Overview project={project} />
-        <SystemParts project={project} />
-        <Supports project={project} />
-        <ResearchProcess project={project} />
-        <Outcomes project={project} className="sy-outcomes" />
+        {project.story ? (
+          <Story project={project} />
+        ) : (
+          <>
+            <Overview project={project} />
+            <SystemParts project={project} />
+            <Supports project={project} />
+            <ResearchProcess project={project} />
+            <Outcomes project={project} className="sy-outcomes" />
+          </>
+        )}
       </div>
     </Frame>
   )
